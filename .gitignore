@@ -1,0 +1,9 @@
+# setul de test: concertul descărcat și clipurile generate (sute de MB)
+eval/data/
+
+# notițele echipei, nu fac parte din proiect
+PLAN.md
+idee-festival.md
+
+node_modules/
+*.log

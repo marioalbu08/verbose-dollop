@@ -1,0 +1,49 @@
+{
+ "set": "reglaj-s11",
+ "clipuri": 51,
+ "minuteFilmate": 65,
+ "aparate": 8,
+ "sincronizate": 40,
+ "dinCeLeSePuteau": "40/42",
+ "eroareMediana": "5.5 ms",
+ "eroareP90": "11.6 ms",
+ "eroareMax": "11.6 ms",
+ "grupuri": 2,
+ "decalajIntreGrupuri": [
+  "31.5 ms"
+ ],
+ "puseGresitCuIncredere": 0,
+ "dupaCeasulAparatului": 2,
+ "eroareMedianaCeas": "549.0 ms",
+ "nesigure": [
+  "drona/001",
+  "drona/002",
+  "drona/003"
+ ],
+ "ceasuriAparate": {
+  "camera-sony": "111.8 ms",
+  "telefon-ana": "10.4 ms",
+  "telefon-mihai": "43.7 ms",
+  "telefon-oana": "54.1 ms",
+  "gopro": "87.0 ms"
+ },
+ "dubluri": "6 găsite corect din 6, 0 false, 0 ratate",
+ "pauzaGasita": "da (84 s, adevărat 83 s)",
+ "goluri": [
+  "500–584 s"
+ ],
+ "timp": "4.2 s citire + 17.2 s analiză (1089 perechi, 142 candidați)",
+ "detalii": {
+  "gresite": [],
+  "ratate": [
+   {
+    "id": "telefon-oana/002",
+    "status": "după ceasul aparatului"
+   },
+   {
+    "id": "telefon-oana/010",
+    "status": "după ceasul aparatului"
+   }
+  ]
+ }
+}
