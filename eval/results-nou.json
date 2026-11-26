@@ -1,0 +1,59 @@
+{
+ "set": "nou",
+ "clipuri": 122,
+ "minuteFilmate": 158.1,
+ "aparate": 9,
+ "sincronizate": 110,
+ "dinCeLeSePuteau": "110/112",
+ "eroareMediana": "7.2 ms",
+ "eroareP90": "16.1 ms",
+ "eroareMax": "25.1 ms",
+ "grupuri": 3,
+ "decalajIntreGrupuri": [
+  "221.3 ms",
+  "17.7 ms"
+ ],
+ "puseGresitCuIncredere": 0,
+ "dupaCeasulAparatului": 2,
+ "eroareMedianaCeas": "297.9 ms",
+ "nesigure": [
+  "drona/001",
+  "drona/002",
+  "drona/003"
+ ],
+ "ceasuriAparate": {
+  "camera-sony": "207.3 ms",
+  "recorder-zoom": "213.6 ms",
+  "telefon-mihai": "295.1 ms",
+  "telefon-ana": "187.0 ms",
+  "telefon-oana": "262.2 ms"
+ },
+ "dubluri": "7 găsite corect din 7, 0 false, 0 ratate",
+ "eroareLoculDublurilor": "mediană 0.5 ms, maximă 18.9 ms",
+ "oraLaSfarsit": {
+  "adevarat": [
+   "telefon-oana"
+  ],
+  "gasit": [
+   "telefon-oana"
+  ]
+ },
+ "pauzaGasita": "da (89 s, adevărat 88 s)",
+ "goluri": [
+  "1410–1499 s"
+ ],
+ "timp": "10.0 s citire + 49.1 s analiză (6170 perechi, 299 candidați)",
+ "detalii": {
+  "gresite": [],
+  "ratate": [
+   {
+    "id": "telefon-oana/005",
+    "status": "după ceasul aparatului"
+   },
+   {
+    "id": "telefon-oana/020",
+    "status": "după ceasul aparatului"
+   }
+  ]
+ }
+}

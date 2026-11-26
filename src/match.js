@@ -12,11 +12,15 @@ function prefixSq(x) {
   return p;
 }
 
-/** Spectrul amprentei unui clip, păstrat pe clip pentru fiecare lungime de FFT. */
+/** Spectrul amprentei unui clip, păstrat pe clip pentru fiecare lungime de FFT (în float32: jumătate din memorie). */
 export function cachedSpectrum(clip, n) {
   clip._spec ||= new Map();
   let s = clip._spec.get(n);
-  if (!s) { s = spectrum(clip.feat, n); clip._spec.set(n, s); }
+  if (!s) {
+    const f = spectrum(clip.feat, n);
+    s = { re: Float32Array.from(f.re), im: Float32Array.from(f.im) };
+    clip._spec.set(n, s);
+  }
   return s;
 }
 

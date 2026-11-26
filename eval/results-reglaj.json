@@ -28,11 +28,16 @@
   "telefon-oana": "208.8 ms"
  },
  "dubluri": "6 găsite corect din 6, 0 false, 0 ratate",
+ "eroareLoculDublurilor": "mediană 9.7 ms, maximă 9.7 ms",
+ "oraLaSfarsit": {
+  "adevarat": [],
+  "gasit": []
+ },
  "pauzaGasita": "da (63 s, adevărat 63 s)",
  "goluri": [
   "441–505 s"
  ],
- "timp": "4.0 s citire + 13.3 s analiză (941 perechi, 128 candidați)",
+ "timp": "6.1 s citire + 25.0 s analiză (941 perechi, 128 candidați)",
  "detalii": {
   "gresite": [],
   "ratate": []

@@ -21,6 +21,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 export async function analyze(clips, opts = {}, onProgress = () => {}) {
   const o = { ...DEFAULTS, ...opts };
   const t0 = Date.now();
+  if (!clips.length) return { clips: [], reference: null, offsets: {}, stampAtEnd: [], gaps: [], stats: { pairs: 0, candidates: 0, used: 0, seconds: 0 }, matches: [] };
 
   for (let i = 0; i < clips.length; i++) {
     clips[i].feat ||= novelty(clips[i].pcm);
@@ -38,8 +39,11 @@ export async function analyze(clips, opts = {}, onProgress = () => {}) {
     const [i, j] = pairs[p];
     const m = coarseMatch(clips[i], clips[j]);
     if (m && m.sig >= o.minSig && m.margin >= o.minMargin) cands.push({ a: i, b: j, coarse: m, lag: m.lag, sig: m.sig, fine: false });
+    // perechile vin pe rânduri (i, j > i): după ultimul rând al lui i, spectrele lui nu mai trebuie
+    if (p + 1 === pairs.length || pairs[p + 1][0] !== i) delete clips[i]._spec;
     if (p % 50 === 49) { onProgress("perechi", p + 1, pairs.length); await tick(); }
   }
+  for (const c of clips) delete c._spec;
   onProgress("perechi", pairs.length, pairs.length);
 
   // 2. decalajul fin și asemănarea undei, doar pentru candidați
@@ -57,29 +61,48 @@ export async function analyze(clips, opts = {}, onProgress = () => {}) {
     const qi = clips[i].quality ?? 0, qj = clips[j].quality ?? 0;
     return qi !== qj ? qi > qj : clips[i].duration >= clips[j].duration;
   };
-  const dupOf = new Map(), origs = new Set();
-  for (const m of [...cands].sort((x, y) => y.sim - x.sim)) {
-    const shorter = Math.min(clips[m.a].duration, clips[m.b].duration);
-    if (m.sim < o.dupSim || m.coarse.overlap < o.dupCover * shorter - 0.5) continue;
-    const [orig, dup] = better(m.a, m.b) ? [m.a, m.b] : [m.b, m.a];
-    // fără lanțuri: un original nu devine dublură, o dublură nu devine original
-    if (dupOf.has(dup) || dupOf.has(orig) || origs.has(dup)) continue;
-    dupOf.set(dup, { of: orig, lag: dup === m.b ? m.lag : -m.lag });
-    origs.add(orig);
+  // Un clip poate fi copiat mai departe (copia unei copii), deci strângem toate perechile de dubluri
+  // în grupuri și păstrăm din fiecare grup un singur clip, cel mai bun; celelalte se pun față de el.
+  const dupEdges = cands.filter((m) => m.sim >= o.dupSim &&
+    m.coarse.overlap >= o.dupCover * Math.min(clips[m.a].duration, clips[m.b].duration) - 0.5);
+  const up = clips.map((_, i) => i);
+  const root = (i) => (up[i] === i ? i : (up[i] = root(up[i])));
+  for (const m of dupEdges) up[root(m.a)] = root(m.b);
+  const dupGroups = new Map();
+  for (const m of dupEdges) for (const i of [m.a, m.b]) {
+    if (!dupGroups.has(root(i))) dupGroups.set(root(i), new Set());
+    dupGroups.get(root(i)).add(i);
+  }
+  const dupOf = new Map();
+  for (const g of dupGroups.values()) {
+    const best = [...g].reduce((x, y) => (better(x, y) ? x : y));
+    // decalajul față de cel păstrat, din aproape în aproape (lag = începutul lui b − începutul lui a)
+    const rel = new Map([[best, 0]]), queue = [best];
+    while (queue.length) {
+      const x = queue.shift();
+      for (const m of dupEdges) {
+        if (m.a === x && !rel.has(m.b)) { rel.set(m.b, rel.get(x) + m.lag); queue.push(m.b); }
+        else if (m.b === x && !rel.has(m.a)) { rel.set(m.a, rel.get(x) - m.lag); queue.push(m.a); }
+      }
+    }
+    for (const i of g) if (i !== best) dupOf.set(i, { of: best, lag: rel.get(i) });
   }
 
-  // 4. ceasurile și locul clipurilor, fără dubluri
+  // 4. ceasurile și locul clipurilor, fără dubluri. Un clip fără oră în fișier e tratat ca un aparat
+  // separat: locul lui poate veni doar din sunet.
   const keep = clips.map((_, i) => i).filter((i) => !dupOf.has(i));
   const remap = new Map(keep.map((i, k) => [i, k]));
+  const forSolve = (c) => (c.fileTime == null || !Number.isFinite(c.fileTime) ? { ...c, device: `${c.device}\u0000${c.id}`, fileTime: 0 } : c);
   const sol = solve(
-    keep.map((i) => clips[i]),
+    keep.map((i) => forSolve(clips[i])),
     cands.filter((m) => remap.has(m.a) && remap.has(m.b)).map((m) => ({ ...m, a: remap.get(m.a), b: remap.get(m.b) })),
     { reference: o.reference },
   );
   const out = clips.map((c, i) => {
     if (dupOf.has(i)) return null;
     const p = sol.placed[remap.get(i)];
-    return { id: c.id, device: c.device, start: p.start, end: p.start + c.duration, status: p.status, group: p.group };
+    return { id: c.id, device: c.device, start: p.start, end: p.start + c.duration, status: p.status, group: p.group,
+      links: p.links, byAudioOnly: p.byAudioOnly };
   });
   for (const [i, d] of dupOf) {
     const o2 = out[d.of];
@@ -100,7 +123,8 @@ export async function analyze(clips, opts = {}, onProgress = () => {}) {
   return {
     clips: out,
     reference: sol.reference,
-    offsets: sol.offsets,
+    offsets: Object.fromEntries(Object.entries(sol.offsets).filter(([d]) => !d.includes("\u0000"))),
+    stampAtEnd: sol.stampAtEnd.filter((d) => !d.includes("\u0000")),
     gaps,
     stats: { pairs: pairs.length, candidates: cands.length, used: sol.used.length, seconds: (Date.now() - t0) / 1000 },
     matches: cands,

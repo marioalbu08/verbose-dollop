@@ -66,8 +66,34 @@ function cg(applyA, b, x0, diag, iters = 2000) {
  */
 export function solve(clips, matches, { reference } = {}) {
   // MP4 ține ora doar în secunde întregi: începutul real e undeva în secunda aceea, deci luăm mijlocul ei
-  const ft = clips.map((c) => c.fileTime + (Number.isInteger(c.fileTime) ? 0.5 : 0));
+  const ft0 = clips.map((c) => c.fileTime + (Number.isInteger(c.fileTime) ? 0.5 : 0));
   const devices = [...new Set(clips.map((c) => c.device))];
+
+  // 0. Unele aparate (multe telefoane Android) scriu ora de la SFÂRȘITUL clipului. Pentru fiecare aparat
+  // încercăm ambele variante și o păstrăm pe cea în care potrivirile lui cer aceeași corecție de ceas:
+  // cu varianta greșită, corecțiile se împrăștie cu diferența dintre duratele clipurilor.
+  const atEnd = new Set();
+  const stamp = (i, end) => ft0[i] - (end ? clips[i].duration : 0);
+  const support = (D, end) => {
+    const per = new Map();
+    for (const m of matches) {
+      const A = clips[m.a].device, B = clips[m.b].device;
+      if (A === B || (A !== D && B !== D)) continue;
+      const fa = stamp(m.a, A === D ? end : atEnd.has(A)), fb = stamp(m.b, B === D ? end : atEnd.has(B));
+      const d = m.lag - (fb - fa), other = A === D ? B : A;
+      if (!per.has(other)) per.set(other, []);
+      per.get(other).push({ v: A === D ? d : -d, w: m.sig });
+    }
+    let s = 0;
+    for (const items of per.values()) s += bestCluster(items).w;
+    return s;
+  };
+  for (let pass = 0; pass < 2; pass++)
+    for (const D of devices) {
+      const sEnd = support(D, true), sStart = support(D, false);
+      if (sEnd > 1.5 * sStart + 1) atEnd.add(D); else atEnd.delete(D);
+    }
+  const ft = clips.map((c, i) => stamp(i, atEnd.has(c.device)));
 
   // 1. Pentru fiecare pereche de aparate: diferența de ceas pe care o susțin cele mai multe potriviri.
   const byPair = new Map();
@@ -110,8 +136,10 @@ export function solve(clips, matches, { reference } = {}) {
     comps.push(members);
   }
   const size = (m) => m.reduce((s, d) => s + minutes.get(d), 0);
-  const main = reference ? comps[comp.get(reference)] : comps.reduce((a, b) => (size(b) > size(a) ? b : a));
-  const ref = reference || main.reduce((a, b) => (minutes.get(b) > minutes.get(a) ? b : a));
+  // referința cerută contează doar dacă a rămas printre clipuri (poate avea doar dubluri)
+  const refOk = reference != null && comp.has(reference);
+  const main = refOk ? comps[comp.get(reference)] : comps.reduce((a, b) => (size(b) > size(a) ? b : a));
+  const ref = refOk ? reference : main.reduce((a, b) => (minutes.get(b) > minutes.get(a) ? b : a));
 
   // 3. Corecțiile: întâi pe arborele cu cele mai sigure muchii, apoi cele mai mici pătrate pe muchiile care se potrivesc.
   const off = new Map([[ref, 0]]);
@@ -215,10 +243,62 @@ export function solve(clips, matches, { reference } = {}) {
   }
   if (globalThis.process?.env?.DBG_SOLVE) console.error("grupuri", groups.map((g) => g.size), "folosite", used.length, "sincronizate", synced.size);
 
+  // Un clip legat de grup printr-o singură potrivire n-are cu ce să fie verificat: o potrivire decalată cu o
+  // bătaie de ritm (0,5 s) ar trece de ceas. Îl numim sincronizat doar dacă potrivirea e confirmată fin și
+  // fără ambiguitate (vârful bate clar orice alt decalaj); altfel rămâne la ora aparatului.
+  const degree = new Map();
+  for (const m of used) for (const i of [m.a, m.b]) degree.set(i, [...(degree.get(i) || []), m]);
+  for (const [i, ms] of degree) {
+    if (ms.length !== 1 || !synced.has(i)) continue;
+    const m = ms[0];
+    if (m.fine && ((m.coarse?.margin ?? 0) >= 3 || m.sig >= STRONG)) continue;
+    synced.delete(i);
+    T[i] = prior[i] + base;
+  }
+
+  // 5. Clipurile rămase fără grup, de obicei pentru că ceasul aparatului a sărit (baterie schimbată,
+  // resincronizare) sau lipsește: le punem doar după sunet, dacă cel puțin două clipuri sincronizate
+  // diferite le cer același loc. Două potriviri false care să cadă în același loc sunt foarte puțin probabile.
+  const votesFor = (i) => {
+    const votes = [];
+    for (const m of matches) {
+      if (m.a !== i && m.b !== i) continue;
+      const j = m.a === i ? m.b : m.a;
+      if (j === i || !synced.has(j)) continue;
+      votes.push({ t: m.a === i ? T[j] - m.lag : T[j] + m.lag, w: wOf(m), sig: m.sig, j, g: synced.get(j) });
+    }
+    return votes;
+  };
+  const byAudio = new Set();
+  for (let changed = true; changed;) {
+    changed = false;
+    for (let i = 0; i < n; i++) {
+      if (synced.has(i)) continue;
+      const votes = votesFor(i).sort((x, y) => x.t - y.t);
+      let best = null;
+      for (let s = 0; s < votes.length; s++) {
+        const inside = votes.filter((v) => v.t >= votes[s].t && v.t - votes[s].t <= 0.04 && v.g === votes[s].g);
+        const partners = new Set(inside.map((v) => v.j)).size;
+        if (partners >= 2 && (!best || partners > best.partners)) best = { inside, partners };
+      }
+      if (!best) continue;
+      const w = best.inside.reduce((s, v) => s + v.w, 0);
+      T[i] = best.inside.reduce((s, v) => s + v.w * v.t, 0) / w;
+      synced.set(i, best.inside[0].g);
+      byAudio.add(i);
+      changed = true;
+    }
+  }
+
+  // Un clip lăsat pe ceas, dar pe care sunetul îl cere puternic în altă parte, nu e pus pe ceas cu încredere.
+  const contradicted = (i) => votesFor(i).some((v) => v.sig >= STRONG && Math.abs(v.t - T[i]) > TOL);
+
   const placed = clips.map((c, i) => ({
     start: T[i],
-    status: !inMain(c) ? "nesigur" : synced.has(i) ? "sincronizat" : "după ceasul aparatului",
+    status: synced.has(i) ? "sincronizat" : inMain(c) && !contradicted(i) ? "după ceasul aparatului" : "nesigur",
     group: synced.has(i) ? synced.get(i) : null,
+    byAudioOnly: byAudio.has(i),
+    links: used.filter((m) => m.a === i || m.b === i).length,
   }));
-  return { reference: ref, offsets: Object.fromEntries(off), placed, edges: good, used };
+  return { reference: ref, offsets: Object.fromEntries(off), placed, edges: good, used, stampAtEnd: [...atEnd] };
 }

@@ -13,9 +13,12 @@ function* boxes(u, start = 0, end = u.length) {
   while (p + 8 <= end) {
     let len = dv.getUint32(p), hdr = 8;
     const type = type4(u, p + 4);
-    if (len === 1) { len = Number(dv.getBigUint64(p + 8)); hdr = 16; } else if (len === 0) len = end - p;
+    if (len === 1) {
+      if (p + 16 > end) return;
+      len = Number(dv.getBigUint64(p + 8)); hdr = 16;
+    } else if (len === 0) len = end - p;
     if (len < hdr || p + len > end) return;
-    yield { type, start: p + hdr, end: p + len };
+    yield { type, at: p, start: p + hdr, end: p + len };
     p += len;
   }
 }
@@ -26,22 +29,29 @@ const child = (u, box, type) => { for (const b of boxes(u, box.start, box.end)) 
 function appleCreationDate(u, moov) {
   const meta = child(u, moov, "meta");
   if (!meta) return null;
-  const keysBox = child(u, meta, "keys"), ilst = child(u, meta, "ilst");
+  // QuickTime pune cutiile direct în `meta`; varianta ISO (Android, ffmpeg) are întâi 4 octeți de versiune și flaguri
+  let keysBox = null, ilst = null;
+  for (const skip of [0, 4]) {
+    const inner = { start: meta.start + skip, end: meta.end };
+    keysBox = child(u, inner, "keys"); ilst = child(u, inner, "ilst");
+    if (keysBox && ilst) break;
+  }
   if (!keysBox || !ilst) return null;
   const dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
   const keys = [];
   let p = keysBox.start + 8; // versiune, flaguri, număr de chei
   while (p + 8 <= keysBox.end) {
     const len = dv.getUint32(p);
+    if (len < 8 || p + len > keysBox.end) break; // cutie stricată: ne oprim, nu ciclăm la nesfârșit
     keys.push(new TextDecoder().decode(u.subarray(p + 8, p + len)));
     p += len;
   }
   const idx = keys.indexOf("com.apple.quicktime.creationdate");
   if (idx < 0) return null;
   for (const item of boxes(u, ilst.start, ilst.end)) {
-    if (dv.getUint32(item.start - 4) !== idx + 1) continue;
+    if (dv.getUint32(item.at + 4) !== idx + 1) continue; // „tipul” cutiei e numărul cheii
     const data = child(u, item, "data");
-    if (data) return new TextDecoder().decode(u.subarray(data.start + 8, data.end));
+    if (data && data.end - data.start > 8) return new TextDecoder().decode(u.subarray(data.start + 8, data.end));
   }
   return null;
 }
@@ -66,7 +76,10 @@ export async function readMp4Meta(readAt, size) {
     const dv = new DataView(h.buffer, h.byteOffset, h.byteLength);
     let len = dv.getUint32(0), hdr = 8;
     const type = type4(h, 4);
-    if (len === 1) { len = Number(dv.getBigUint64(8)); hdr = 16; } else if (len === 0) len = size - pos;
+    if (len === 1) {
+      if (h.length < 16) return null;
+      len = Number(dv.getBigUint64(8)); hdr = 16;
+    } else if (len === 0) len = size - pos;
     if (len < hdr) return null;
     if (type === "moov") { moov = await readAt(pos + hdr, len - hdr); break; }
     pos += len;

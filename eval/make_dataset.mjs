@@ -5,7 +5,11 @@
 // și alt fel de a filma. Câteva clipuri de pe telefoane sunt retrimise „pe WhatsApp”
 // (recomprimate, tăiate la început, cu ora primirii). O dronă filmează doar vânt.
 //
-// node eval/make_dataset.mjs --set reglaj|final [--seed N]
+// node eval/make_dataset.mjs --set reglaj|final|nou [--seed N]
+//
+// „nou” e setul nevăzut făcut după recenzia codului, din alte piese, și mai greu: 44 de minute,
+// un telefon care scrie ora la sfârșitul clipului, oameni care vorbesc lângă telefoane, telefoane
+// cu volum automat, un recorder care nu prinde toată seara și o copie a unei copii pe WhatsApp.
 // Sursele: eval/data/source/*.mp3 (vezi README). ffmpeg: variabila FFMPEG sau „ffmpeg” din PATH.
 
 import { execFile } from "node:child_process";
@@ -17,7 +21,8 @@ const run = promisify(execFile);
 const FF = process.env.FFMPEG || "ffmpeg";
 const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : def; };
 const SET = arg("set", "reglaj");
-const SEED = Number(arg("seed", SET === "final" ? 2027 : 7));
+const SEED = Number(arg("seed", { final: 2027, nou: 4242 }[SET] ?? 7));
+const HARD = SET === "nou";
 const SRC = "eval/data/source";
 const OUT = join("eval/data", arg("out", SET));
 
@@ -25,10 +30,19 @@ const OUT = join("eval/data", arg("out", SET));
 const TRACKS = {
   reglaj: [["d2t01"], ["d1t01"], ["d1t02"], ["d3t05", 0, 50]],
   final: [["d1t03"], ["d1t04"], ["d3t04"], ["d3t05", 50, 104], ["d3t06"]],
+  nou: [["d1t06"], ["d1t07"], ["d1t08"], ["d2t04"]],
 }[SET];
 
-let seed = SEED >>> 0;
-const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
+// mulberry32, cu seed-ul amestecat întâi: seed-uri apropiate (7, 11, 12) dau șiruri cu totul diferite.
+// (Până la recenzie era un generator congruențial fără amestec, iar primele numere ieșeau aproape la fel.)
+let seed = Math.imul((SEED >>> 0) ^ 0x9e3779b9, 0x85ebca6b) >>> 0;
+const rand = () => {
+  seed = (seed + 0x6d2b79f5) >>> 0;
+  let t = seed;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+};
 const U = (a, b) => a + (b - a) * rand();
 const pick = (xs) => xs[Math.floor(rand() * xs.length)];
 const expo = (mean) => -mean * Math.log(1 - rand());
@@ -47,8 +61,13 @@ const DEVICES = [
   // recorderul audio: dubluri lungi, doar sunet
   { name: "recorder-zoom", kind: "recorder", offset: U(-90, 90), ppm: U(-20, 20), dist: U(1, 4), dur: [300, 900], gap: 12, color: null },
 ];
+// setul „nou”: un telefon scrie ora la sfârșitul clipului, recorderul pornește rar și pe bucăți
+if (HARD) {
+  DEVICES.find((d) => d.name === "telefon-oana").stampAtEnd = true;
+  Object.assign(DEVICES.find((d) => d.kind === "recorder"), { dur: [120, 420], gap: 150 });
+}
 const CHAIN = {
-  phone: (g) => `highpass=f=180,lowpass=f=7500,acompressor=threshold=0.05:ratio=4:attack=5:release=200,volume=${g}`,
+  phone: (g) => `highpass=f=180,lowpass=f=7500,${HARD ? "dynaudnorm=f=150:g=15," : ""}acompressor=threshold=0.05:ratio=4:attack=5:release=200,volume=${g}`,
   camera: (g) => `lowpass=f=6000,volume=${g}`,
   action: (g) => `highpass=f=350,acompressor=threshold=0.1:ratio=6,volume=${g}`,
   recorder: (g) => `volume=${g}`,
@@ -105,7 +124,9 @@ async function main() {
     const rec = c.trueDur * (1 + e);
     // ora din fișier: ora adevărată + greșeala ceasului + deriva acumulată de la începutul serii
     c.fileTimeExact = epoch0 + c.trueStart + dev.offset + e * c.trueStart;
+    if (dev.stampAtEnd) c.fileTimeExact += rec; // ora scrisă când se oprește filmarea
     c.fileTime = Math.floor(c.fileTimeExact); // mvhd ține doar secunde întregi
+    c.fileDur = rec;
     c.file = `${c.id}.mp4`;
     const [color, a0, a1] = NOISE[dev.kind];
     const g = U(0.4, 1.2).toFixed(3);
@@ -113,7 +134,16 @@ async function main() {
       "-f", "lavfi", "-t", rec.toFixed(3), "-i", `anoisesrc=color=${color}:amplitude=${U(a0, a1).toFixed(4)}:sample_rate=48000:seed=${k + 1}`];
     const fc = `[0:a]asetrate=${(24000 / (1 + e)).toFixed(6)},aresample=48000,${dev.room},${CHAIN[dev.kind](g)},apad,atrim=0:${rec.toFixed(4)}[s];[s][1:a]amix=inputs=2:duration=first:normalize=0[a]`;
     if (dev.color) a.push("-f", "lavfi", "-t", rec.toFixed(3), "-i", `color=c=${dev.color}:s=128x72:r=5`);
-    await ff([...a, "-filter_complex", fc, ...(dev.color ? ["-map", "2:v", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "40"] : []),
+    let graph = fc;
+    if (HARD && dev.kind === "phone" && rand() < 0.4) {
+      // cineva vorbește lângă telefon: tare, aproape de microfon, și n-o aude niciun alt aparat
+      const len = U(3, 12), at = U(0, Math.max(0, c.trueDur - len)), from = U(0, 90);
+      c.talk = { at: +at.toFixed(2), len: +len.toFixed(2) };
+      a.push("-ss", from.toFixed(2), "-t", len.toFixed(2), "-i", join(SRC, "d3t05.mp3"));
+      const ti = dev.color ? 3 : 2, ms = Math.round(at * 1000);
+      graph = fc.replace(`${dev.room},`, `${dev.room}[r];[${ti}:a]aresample=48000,pan=mono|c0=0.5*c0+0.5*c1,volume=${U(1.5, 4).toFixed(2)},adelay=${ms}|${ms},apad[t];[r][t]amix=inputs=2:duration=first:normalize=0,`);
+    }
+    await ff([...a, "-filter_complex", graph, ...(dev.color ? ["-map", "2:v", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "40"] : []),
       "-map", "[a]", "-c:a", "aac", "-b:a", dev.kind === "recorder" ? "192k" : "128k", "-ar", "48000", "-ac", "1",
       "-metadata", `creation_time=${iso(c.fileTime)}`, "-t", rec.toFixed(3), join(OUT, c.file)]);
   });
@@ -132,6 +162,16 @@ async function main() {
       "-c:a", "aac", "-b:a", "32k", "-ar", "16000", "-ac", "1", "-metadata", `creation_time=${iso(d.fileTime)}`, join(OUT, d.file)]);
     dups.push(d);
   }
+  if (HARD && dups.length) {
+    // copia unei copii: clipul primit pe WhatsApp, trimis mai departe în alt grup
+    mkdirSync(join(OUT, "whatsapp-grup"), { recursive: true });
+    const src = dups[0], trim = U(0, 1), id = "whatsapp-grup/001";
+    const d = { device: "whatsapp-grup", id, file: `${id}.mp4`, duplicateOf: src.id, trueStart: src.trueStart + trim, trueDur: src.trueDur - trim,
+      fileTime: src.fileTime + Math.round(U(600, 3600)) };
+    await ff(["-ss", trim.toFixed(3), "-i", join(OUT, src.file), "-c:v", "libx264", "-preset", "ultrafast", "-crf", "45",
+      "-c:a", "aac", "-b:a", "24k", "-ar", "16000", "-ac", "1", "-metadata", `creation_time=${iso(d.fileTime)}`, join(OUT, d.file)]);
+    dups.push(d);
+  }
 
   // 5. drona: filmează, dar se aude doar vântul. Nu se poate sincroniza după sunet.
   mkdirSync(join(OUT, "drona"), { recursive: true });
@@ -148,7 +188,7 @@ async function main() {
 
   const manifest = {
     set: SET, seed: SEED, tracks: TRACKS, duration: D, epoch0, hole,
-    devices: DEVICES.map(({ name, kind, offset, ppm, dist }) => ({ name, kind, offset, ppm, dist })),
+    devices: DEVICES.map(({ name, kind, offset, ppm, dist, stampAtEnd }) => ({ name, kind, offset, ppm, dist, stampAtEnd: !!stampAtEnd })),
     clips: [...clips.map(({ dev, ...c }) => c), ...dups, ...drone],
   };
   writeFileSync(join(OUT, "manifest.json"), JSON.stringify(manifest, null, 1));

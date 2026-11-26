@@ -1,87 +1,90 @@
 # verbose-dollop
 
-**Filmările de pe toate aparatele unui eveniment, puse pe aceeași linie de timp după sunet.**
+**Toate filmările unui eveniment, de pe toate telefoanele și camerele, puse automat pe aceeași linie de timp. După sunet.**
 
-La o nuntă, un concert, filmarea unui videoclip sau o conferință filmează mai multe telefoane și camere. Fiecare are ceasul lui greșit: camera n-a fost setată niciodată, camera de acțiune e pe alt fus orar, telefoanele diferă cu câteva secunde. Aceleași clipuri mai vin o dată pe WhatsApp, recomprimate. Nimeni nu știe ce moment n-a filmat nimeni. La montaj se pierd ore cu sincronizatul de mână.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/timeline-dark.svg">
+  <img alt="Linia de timp a setului de test nevăzut: 110 clipuri de pe 6 aparate sincronizate după sunet, cu dublurile, pauza fără filmare și corecția ceasului fiecărui aparat" src="docs/timeline-light.svg">
+</picture>
 
-verbose-dollop ascultă sunetul fiecărui clip și află:
+La o nuntă, un concert sau o filmare cu mai multe camere, fiecare aparat are ceasul lui greșit: camera nesetată e cu ore în urmă, camera de acțiune e pe alt fus orar, telefoanele diferă cu secunde. verbose-dollop ascultă sunetul clipurilor și află:
 
-- **cât greșește ceasul fiecărui aparat**, din toate clipurile care au prins același sunet;
-- **locul fiecărui clip pe linia de timp**, la câteva milisecunde;
-- **dublurile**: același clip, recomprimat sau tăiat la capete, păstrat o singură dată;
-- **golurile**: momentele în care n-a filmat niciun aparat;
-- **ce nu poate garanta**: un clip fără sunet comun cu restul rămâne la ora aparatului lui, marcat ca atare, nu mutat greșit.
+- **cât greșește ceasul fiecărui aparat**, chiar dacă sare în timpul serii;
+- **locul fiecărui clip**, la câteva milisecunde;
+- **dublurile**, inclusiv copia unei copii trimise mai departe pe WhatsApp;
+- **golurile**, momentele în care n-a filmat nimeni.
 
-**Stadiul de acum (26 noiembrie 2026):** nucleul și măsurătorile. Interfața în browser (cardurile copiate cu verificare, linia de timp, exportul pentru Premiere, Resolve și Final Cut) urmează.
+Ce nu poate garanta, spune: un clip fără sunet comun cu restul e marcat ca atare, nu mutat greșit.
 
-## Cât de bine merge: măsurat
+## Măsurat
 
-Pe un set de test cu adevărul știut la milisecundă (cum e făcut, mai jos). Setul final e făcut din alte piese decât cel de reglaj și a fost rulat o singură dată, cu codul înghețat.
+Pe un set de test nevăzut, rulat o singură dată, cu codul înghețat: 44 de minute dintr-un concert real, 122 de clipuri, 158 de minute de filmare, 9 surse.
 
-| | Reglaj (3 variante) | **Final** |
-| --- | --- | --- |
-| Clipuri / minute filmate / aparate | 45–51 / ~60 / 8 | **62 / 89 / 8** |
-| Clipuri sincronizate din cele care se puteau sincroniza | 38/38, 40/42, 36/36 | **52/53** |
-| **Clipuri puse greșit** | **0** | **0** |
-| Eroarea la locul unui clip sincronizat: mediană | 5,5–5,8 ms | **7,0 ms** |
-| Eroarea: 90% din clipuri sub / maximă | 9,6–14,8 ms / 17,0 ms | **17,1 ms / 18,5 ms** |
-| Dubluri găsite | 6/6, 0 false (toate trei) | **6/6, 0 false** |
-| Pauza în care n-a filmat nimeni | găsită de fiecare dată | **găsită (89 s din 89 s)** |
-| Timp, pe laptop | ~18 s | **26 s pentru 89 de minute** |
+| | |
+| --- | --- |
+| Clipuri sincronizate | **110 din 112** (cele 2 ratate rămân pe ceas, nu sunt puse greșit) |
+| Clipuri puse greșit | **0** |
+| Eroarea | **7 ms** mediană, 25 ms maximă (un cadru video = 33 ms) |
+| Dubluri | **7 din 7**, niciuna falsă, inclusiv copia unei copii |
+| Telefonul care scrie ora la sfârșitul clipului | **recunoscut** |
+| Timp | **1 minut** pentru 158 de minute de filmare, pe laptop |
 
-Un cadru video la 30 de cadre pe secundă durează 33 ms, deci toate clipurile sincronizate sunt la mai puțin de un cadru de locul lor. Clipurile care nu s-au putut sincroniza (unul în setul final, două în reglaj) nu sunt puse greșit: rămân la ora aparatului, marcate „după ceasul aparatului”. Drona, care prinde doar vânt, rămâne „nesigur”.
+Setul e făcut greu intenționat: oameni care vorbesc tare lângă telefon în 30 de clipuri, telefoane cu volum automat, un recorder care prinde doar 65% din seară. Pe setul final anterior (62 de clipuri) și pe trei seturi de reglaj: tot **0 puse greșit**, cu eroarea mediană între 5,5 și 7 ms. Detaliile sunt în `eval/results-*.json`.
 
-Ce mai e de spus direct:
+Codul a trecut printr-o recenzie independentă. A găsit 5 buguri, de la o buclă infinită pe un MP4 stricat la o evaluare care putea ascunde un grup pus greșit. Toate sunt reparate, fiecare cu testul lui (13 teste).
 
-- **Ora din fișiere are doar secunde întregi** (așa o ține MP4). De aceea ceasul unui aparat iese cu o precizie de 0,1–0,35 s, iar două bucăți ale serii despărțite de o pauză în care n-a filmat nimeni se leagă între ele doar prin ceasuri. Pentru montaj nu contează: în pauză nu e nimic de aliniat.
-- **Sunetul vine mai târziu la aparatele mai depărtate** (3 ms pe metru). Sincronizarea după sunet aliniază sunetul, ca orice unealtă de acest fel. În set, aparatele stau la 1–12 m și asta e inclus în erori.
-- **Setul e sintetic.** Concertul e real, aparatele sunt simulate. Următorul test: o seară filmată de 2–3 telefoane reale, cu ora adevărată luată de pe un ecran cu ceas.
+## Cum
 
-## Cum funcționează
+1. **Amprenta sunetului:** atacurile pe 9 benzi de frecvență, de 100 de ori pe secundă. Nu depinde de microfon sau de volum.
+2. **Potrivirea:** corelația pe toate decalajele posibile (FFT), oricât de greșite ar fi ceasurile, apoi GCC-PHAT pe sunet, la 0,125 ms.
+3. **Ceasurile:** toate potrivirile dintre două aparate trebuie să ceară aceeași corecție; ce nu se potrivește e aruncat. Pentru fiecare aparat încearcă și varianta „ora e scrisă la sfârșit”.
+4. **Locul clipurilor:** cele mai mici pătrate pe toate potrivirile. Dacă ceasul unui aparat a sărit, clipul e pus doar după sunet, când două clipuri diferite îi cer același loc.
+5. **Dublurile:** aceeași undă pe tot clipul. Două aparate diferite nu ajung acolo, pentru că prind alt ecou.
 
-| Pas | Cum | Fișier |
-| --- | --- | --- |
-| Ora și durata din fișier | citim direct cutiile MP4/MOV (`mvhd`, plus data iPhone-ului cu fusul orar), fără să citim tot fișierul | `src/mp4meta.js` |
-| Amprenta sunetului | energia pe 9 benzi, de 100 de ori pe secundă; păstrăm doar creșterile bruște (atacurile), care nu depind de microfon sau de volum | `src/features.js` |
-| Potrivirea grosieră | corelația amprentelor pe **toate** decalajele posibile, prin FFT, deci merge oricât de greșite ar fi ceasurile; vârful trebuie să bată clar orice alt decalaj, inclusiv o bătaie de ritm alături | `src/match.js` |
-| Potrivirea fină | GCC-PHAT pe sunet, în 4 ferestre, la 0,125 ms; ferestrele trebuie să fie de acord | `src/match.js` |
-| Dublurile | aceeași undă (asemănare ≥ 0,95) pe aproape tot clipul mai scurt; două aparate diferite nu ajung acolo, fiindcă prind alt ecou | `src/pipeline.js` |
-| Ceasurile | toate potrivirile dintre două aparate trebuie să ceară aceeași corecție; cele care nu se potrivesc cu grupul sunt aruncate; apoi cele mai mici pătrate pe tot graful de aparate | `src/solve.js` |
-| Locul clipurilor | cele mai mici pătrate pe toate potrivirile fine, cu ceasul aparatului ca reper slab; o potrivire care nu se închide în bucle (peste 40 ms) e aruncată | `src/solve.js` |
-| Ce e „sincronizat” | un clip legat prin sunet de un grup care nu se bate cap în cap cu alt grup; altfel rămâne pe ceas | `src/solve.js` |
+Fără dependențe. Codul din `src/` rulează la fel în browser și în Node.
 
-Codul din `src/` e același pentru browser și pentru Node.
+**Stadiul:** nucleul și măsurătorile. Urmează interfața în browser: tragi cardurile, vezi linia de timp, exporți pentru Premiere, Resolve sau Final Cut.
 
-## Setul de test
+## Rulare
 
-`eval/make_dataset.mjs` ia un concert real, înregistrat din public, și îl „filmează” cu 8 aparate simulate:
+Cu Node 20+ și ffmpeg (în PATH sau în variabila `FFMPEG`):
 
-- **3 telefoane:** ceas aproape corect, microfon cu compresie automată, clipuri scurte;
-- **o cameră cu ceasul nesetat:** ore de diferență, derivă de până la 40 ppm;
-- **o cameră de acțiune pe alt fus orar**, cu zgomot de vânt;
-- **un recorder audio:** înregistrări lungi;
-- **o dronă care prinde doar vânt;**
-- **6 clipuri retrimise „pe WhatsApp”:** recomprimate la 32 kbps, tăiate la început, cu ora primirii.
+```
+npm test                                # 13 teste rapide
+node eval/make_dataset.mjs --set nou    # setul de test (concertul se descarcă întâi, vezi mai jos)
+node eval/run_eval.mjs --set nou        # analiza, comparată cu adevărul
+```
 
-Fiecare aparat stă în alt loc din sală: alt ecou, altă egalizare, altă distanță față de scenă. Clipurile sunt MP4 adevărate, cu ora scrisă în ele, rotunjită la secundă, ca la aparatele reale. Programul fiecărui aparat e aleator, cu o pauză de un minut și jumătate în care nu filmează nimeni.
+<details>
+<summary><b>Setul de test și limitele</b></summary>
 
-Concertul nu e în repo. E [Furthur, Penn's Peak, 29 iunie 2010](https://archive.org/details/furthur2010-06-29.zoomH2.banaszewski.108532.flac24), înregistrat din public cu un Zoom H2 (Jeremy Banaszewski), din Live Music Archive. Piesele folosite se descarcă așa:
+`eval/make_dataset.mjs` ia un concert real înregistrat din public și îl „filmează” cu aparate simulate:
+
+- 3 telefoane, dintre care unul scrie ora la sfârșitul clipului;
+- o cameră cu ceasul nesetat, decalat cu ore, cu derivă de până la 40 ppm;
+- o cameră de acțiune pe alt fus orar;
+- un recorder;
+- o dronă care prinde doar vânt;
+- 7 clipuri retrimise „pe WhatsApp”, recomprimate, dintre care unul trimis mai departe în alt grup.
+
+Fiecare aparat stă în alt loc din sală, cu alt ecou, altă egalizare și altă distanță. Clipurile sunt MP4 adevărate, cu ora rotunjită la secundă, ca la aparatele reale. Fiecare set e făcut din alte piese.
+
+Concertul nu e în repo: [Furthur, Penn's Peak, 29 iunie 2010](https://archive.org/details/furthur2010-06-29.zoomH2.banaszewski.108532.flac24), înregistrat de Jeremy Banaszewski și găzduit pe Live Music Archive.
 
 ```
 mkdir -p eval/data/source && cd eval/data/source
-for t in d1t01 d1t02 d1t03 d1t04 d2t01 d3t04 d3t05 d3t06; do
+for t in d1t01 d1t02 d1t03 d1t04 d1t06 d1t07 d1t08 d2t01 d2t04 d3t04 d3t05 d3t06; do
   curl -sL -o $t.mp3 https://archive.org/download/furthur2010-06-29.zoomH2.banaszewski.108532.flac24/furthur2010-06-29$t.mp3
 done
 ```
 
-## Rulare
+**Limitele:**
 
-Cu Node 20 sau mai nou și ffmpeg (în PATH sau în variabila `FFMPEG`):
+- **Aparatele sunt simulate.** Următorul test e o seară filmată de 2–3 telefoane reale.
+- **MP4 ține ora doar la secundă.** Bucățile serii despărțite de o pauză în care n-a filmat nimeni se leagă doar prin ceasuri, la 0,1–0,3 s. Pentru montaj nu contează, pentru că în pauză nu e nimic de aliniat.
+- **Deriva în clipuri foarte lungi.** Un clip e mutat, nu întins. Între două înregistrări de câte o oră, la 20 ppm potrivirea fină cedează și rămâne doar cea grosieră, mai puțin precisă. Peste 100 ppm se pierde și aceea.
+- **Sunetul ajunge mai târziu** la aparatele depărtate (3 ms pe metru), ca la orice sincronizare după sunet.
+- **Două camere pe același sunet de la mixer** ies „dublură”, dar sunt puse tot la locul lor.
+- **În browser**, decodorul poate ignora „edit list”-ul din MP4 (20–46 ms). Asta se verifică la interfață.
 
-```
-npm test                                         # testele rapide, fără fișiere
-node eval/make_dataset.mjs --set reglaj          # setul de reglaj (sau --set final)
-node eval/run_eval.mjs --set reglaj              # analiza și comparația cu adevărul
-```
-
-Rezultatele rulărilor de mai sus sunt în `eval/results-*.json`.
+</details>

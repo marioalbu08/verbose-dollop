@@ -5,6 +5,7 @@ import { SR, novelty } from "../src/features.js";
 import { fft, xcorr } from "../src/fft.js";
 import { coarseMatch, fineMatch, waveSimilarity } from "../src/match.js";
 import { parseIsoSeconds, readMp4Meta } from "../src/mp4meta.js";
+import { analyze } from "../src/pipeline.js";
 import { solve } from "../src/solve.js";
 
 function rng(seed) {
@@ -122,4 +123,127 @@ test("ora din MP4: mvhd și data iPhone-ului", async () => {
   assert.equal(meta.duration, 61.5);
   assert.equal(parseIsoSeconds("2026-11-26T19:03:12+0200"), created);
   assert.equal(parseIsoSeconds("2026-11-26T17:03:12Z"), created);
+});
+
+// ——— Cazurile găsite la recenzia codului (26 nov.) ———
+
+/**
+ * O seară cu aparate care filmează pe bucăți. trueStart e ora adevărată; stamp(device, start, durată)
+ * întoarce ora scrisă în fișier. Potrivirile vin din suprapunerile adevărate (≥ 4 s).
+ */
+function scene(stamp, { devices = ["A", "B", "C", "D"], length = 3000, seed = 9 } = {}) {
+  const r = rng(seed), clips = [];
+  for (const device of devices) {
+    let t = r() * 20;
+    while (t < length) {
+      const duration = 20 + r() * 100;
+      clips.push({ device, trueStart: t, duration, fileTime: Math.floor(stamp(device, t, duration)) });
+      t += duration + 5 + r() * 60;
+    }
+  }
+  const matches = [];
+  for (let a = 0; a < clips.length; a++)
+    for (let b = a + 1; b < clips.length; b++) {
+      const A = clips[a], B = clips[b];
+      const ov = Math.min(A.trueStart + A.duration, B.trueStart + B.duration) - Math.max(A.trueStart, B.trueStart);
+      if (A.device !== B.device && ov >= 4) matches.push({ a, b, lag: B.trueStart - A.trueStart, sig: 12, fine: true, coarse: { margin: 5 } });
+    }
+  return { clips, matches };
+}
+const clockOf = { A: 0, B: -3600.4, C: 41.7, D: 7200.2 };
+const relErr = (s, clips, i, j) => Math.abs((s.placed[i].start - s.placed[j].start) - (clips[i].trueStart - clips[j].trueStart));
+// În grupul lui (legat prin sunet), un clip e la milisecunde; între grupuri, legătura vine doar din ceasuri.
+function checkPlacement(s, clips, i) {
+  const same = s.placed.findIndex((p) => p.group === s.placed[i].group);
+  assert.ok(relErr(s, clips, i, same) < 0.01, `clipul ${i}: ${relErr(s, clips, i, same)} s în grupul lui`);
+  assert.ok(relErr(s, clips, i, 0) < 0.6, `clipul ${i}: ${relErr(s, clips, i, 0)} s față de primul clip`);
+}
+
+test("un aparat care scrie ora la sfârșitul clipului e recunoscut și sincronizat", () => {
+  const { clips, matches } = scene((d, t, dur) => 5e8 + t - clockOf[d] + (d === "B" ? dur : 0));
+  const s = solve(clips, matches, { reference: "A" });
+  assert.deepEqual(s.stampAtEnd, ["B"]);
+  for (let i = 0; i < clips.length; i++) {
+    assert.equal(s.placed[i].status, "sincronizat", `clipul ${i} (${clips[i].device})`);
+    checkPlacement(s, clips, i);
+  }
+});
+
+test("un ceas care sare la jumătatea serii: clipurile se pun după sunet, niciunul greșit", () => {
+  const { clips, matches } = scene((d, t) => 5e8 + t - clockOf[d] + (d === "C" && t > 1500 ? 3600 : 0));
+  const s = solve(clips, matches, { reference: "A" });
+  const C = clips.map((c, i) => i).filter((i) => clips[i].device === "C");
+  const ok = C.filter((i) => s.placed[i].status === "sincronizat");
+  assert.ok(ok.length >= 0.8 * C.length, `${ok.length} din ${C.length}`);
+  for (let i = 0; i < clips.length; i++) {
+    const st = s.placed[i].status;
+    if (st === "sincronizat") checkPlacement(s, clips, i);
+    else assert.equal(st, "nesigur", `clipul ${i} n-are voie să rămână „pe ceas” la o oră greșită`);
+  }
+});
+
+test("o singură potrivire, decalată cu o bătaie și fără marjă clară, nu dă „sincronizat”", () => {
+  const clips = [
+    { device: "A", fileTime: 1000, duration: 600 },
+    { device: "B", fileTime: 1100, duration: 60 }, { device: "B", fileTime: 1300, duration: 60 }, { device: "B", fileTime: 1450, duration: 30 },
+  ];
+  const matches = [
+    { a: 0, b: 1, lag: 100, sig: 12, fine: true, coarse: { margin: 5 } }, { a: 0, b: 2, lag: 300, sig: 12, fine: true, coarse: { margin: 5 } },
+    { a: 0, b: 3, lag: 450.5, sig: 7, fine: true, coarse: { margin: 1.2 } }, // adevărul e 450, la o bătaie distanță
+  ];
+  const s = solve(clips, matches, { reference: "A" });
+  assert.equal(s.placed[3].status, "după ceasul aparatului");
+  assert.ok(Math.abs(s.placed[3].start - s.placed[0].start - 450) < 0.6);
+});
+
+test("copia unei copii (WhatsApp mai departe): un singur clip păstrat, celelalte dubluri la locul lor", async () => {
+  const x = fakeAudio(80, 21), r = rng(22);
+  const copy = (src, trim, noise) => { const y = src.slice(Math.round(trim * SR)); for (let i = 0; i < y.length; i++) y[i] += noise * (r() - 0.5); return y; };
+  const orig = x.subarray(0, 60 * SR), wa = copy(orig, 0.8, 0.004), wa2 = copy(wa, 0.5, 0.004);
+  const cam = otherMic(x.subarray(5 * SR, 75 * SR), 23);
+  const clips = [
+    { id: "tel/1", device: "tel", fileTime: 1000, pcm: orig, quality: 3 },
+    { id: "wa/1", device: "wa", fileTime: 4000, pcm: wa, quality: 2 },
+    { id: "grup/1", device: "grup", fileTime: 9000, pcm: wa2, quality: 1 },
+    { id: "cam/1", device: "cam", fileTime: 1005, pcm: cam, quality: 3 },
+  ].map((c) => ({ ...c, duration: c.pcm.length / SR }));
+  const res = await analyze(clips);
+  const by = new Map(res.clips.map((c) => [c.id, c]));
+  assert.equal(by.get("tel/1").status, "sincronizat");
+  for (const [id, trim] of [["wa/1", 0.8], ["grup/1", 1.3]]) {
+    assert.equal(by.get(id).status, "dublură", id);
+    assert.equal(by.get(id).duplicateOf, "tel/1", id);
+    assert.ok(Math.abs(by.get(id).start - by.get("tel/1").start - trim) < 0.005, `${id}: ${by.get(id).start - by.get("tel/1").start}`);
+  }
+});
+
+test("analiza fără clipuri și un clip fără oră nu cad", async () => {
+  assert.deepEqual((await analyze([])).clips, []);
+  const x = fakeAudio(70, 31);
+  const clips = [
+    { id: "a", device: "a", fileTime: 1000, pcm: x.subarray(0, 60 * SR) },
+    { id: "b", device: "b", fileTime: null, pcm: otherMic(x.subarray(10 * SR, 70 * SR), 32) },
+  ].map((c) => ({ ...c, duration: c.pcm.length / SR }));
+  const res = await analyze(clips);
+  assert.ok(res.clips.every((c) => Number.isFinite(c.start)));
+});
+
+test("ora din MP4: meta în varianta ISO și o cutie `keys` stricată", async () => {
+  const be32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+  const str = (t) => [...new TextEncoder().encode(t)];
+  const box = (type, body) => [...be32(8 + body.length), ...str(type), ...body];
+  const mvhd = box("mvhd", [0, 0, 0, 0, ...be32(3e9), ...be32(0), ...be32(1000), ...be32(5000), ...new Array(80).fill(0)]);
+  const key = (k) => [...be32(8 + k.length), ...str("mdta"), ...str(k)];
+  const item = (i, v) => [...be32(24 + v.length), ...be32(i), ...box("data", [0, 0, 0, 1, 0, 0, 0, 0, ...str(v)])];
+  const hdlr = box("hdlr", [0, 0, 0, 0, 0, 0, 0, 0, ...str("mdta"), ...new Array(13).fill(0)]);
+  const file = (metaBody) => new Uint8Array([0, 0, 0, 16, ...str("ftypqt  "), 0, 0, 2, 0, ...box("moov", [...mvhd, ...box("meta", metaBody)])]);
+  const read = (f) => readMp4Meta(async (o, l) => f.subarray(o, o + l), f.length);
+  const keys = box("keys", [0, 0, 0, 0, ...be32(1), ...key("com.apple.quicktime.creationdate")]);
+  const ilst = box("ilst", item(1, "2026-11-26T19:03:12+0200"));
+  const iso = await read(file([0, 0, 0, 0, ...hdlr, ...keys, ...ilst]));
+  assert.equal(iso.source, "apple");
+  assert.equal(iso.creationTime, Date.UTC(2026, 10, 26, 17, 3, 12) / 1000);
+  // o cheie cu lungimea 0 ar fi ciclat la nesfârșit
+  const broken = await read(file([...box("keys", [0, 0, 0, 0, ...be32(1), ...be32(0), ...str("mdta")]), ...ilst]));
+  assert.equal(broken.source, "mvhd");
 });

@@ -28,11 +28,16 @@
   "gopro": "87.0 ms"
  },
  "dubluri": "6 găsite corect din 6, 0 false, 0 ratate",
+ "eroareLoculDublurilor": "mediană 2.8 ms, maximă 11.7 ms",
+ "oraLaSfarsit": {
+  "adevarat": [],
+  "gasit": []
+ },
  "pauzaGasita": "da (84 s, adevărat 83 s)",
  "goluri": [
   "500–584 s"
  ],
- "timp": "4.2 s citire + 17.2 s analiză (1089 perechi, 142 candidați)",
+ "timp": "6.8 s citire + 18.4 s analiză (1089 perechi, 142 candidați)",
  "detalii": {
   "gresite": [],
   "ratate": [

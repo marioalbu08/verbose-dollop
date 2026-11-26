@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="408" viewBox="0 0 1000 408" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<rect width="1000" height="408" fill="#ffffff"/>
+<text x="24" y="32" font-size="17" font-weight="600" fill="#191919">110 de clipuri de pe 6 aparate, puse pe aceeași linie de timp după sunet</text>
+<text x="24" y="53" font-size="12.5" fill="#666666">Setul de test nevăzut: 44 de minute dintr-un concert real, „filmate” de aparate cu ceasurile greșite cu secunde, ore sau un fus orar.</text>
+<rect x="24" y="70" width="14" height="10" rx="3" fill="#257de0"/>
+<text x="44" y="79" font-size="12" fill="#191919">sincronizat după sunet (110)</text>
+<rect x="237.20000000000002" y="70" width="14" height="10" rx="3" fill="#f47230"/>
+<text x="257.20000000000005" y="79" font-size="12" fill="#191919">după ceasul aparatului (2)</text>
+<rect x="437.6" y="70" width="14" height="10" rx="3" fill="#00b894"/>
+<text x="457.6" y="79" font-size="12" fill="#191919">dublură, păstrată o dată (7)</text>
+<line x1="128" x2="128" y1="104" y2="356" stroke="#e6e6e6" stroke-width="1"/>
+<text x="128" y="374" font-size="11" fill="#666666" text-anchor="middle">0:00</text>
+<line x1="205.51399214397418" x2="205.51399214397418" y1="104" y2="356" stroke="#e6e6e6" stroke-width="1"/>
+<text x="205.51399214397418" y="374" font-size="11" fill="#666666" text-anchor="middle">5:00</text>
+<line x1="283.02798428794836" x2="283.02798428794836" y1="104" y2="356" stroke="#e6e6e6" stroke-width="1"/>
+<text x="283.02798428794836" y="374" font-size="11" fill="#666666" text-anchor="middle">10:00</text>
+<line x1="360.54197643192254" x2="360.54197643192254" y1="104" y2="356" stroke="#e6e6e6" stroke-width="1"/>
+<text x="360.54197643192254" y="374" font-size="11" fill="#666666" text-anchor="middle">15:00</text>
+<line x1="438.0559685758967" x2="438.0559685758967" y1="104" y2="356" stroke="#e6e6e6" stroke-width="1"/>
+<text x="438.0559685758967" y="374" font-size="11" fill="#666666" text-anchor="middle">20:00</text>
+<line x1="515.569960719871" x2="515.569960719871" y1="104" y2="356" stroke="#e6e6e6" stroke-width="1"/>
+<text x="515.569960719871" y="374" font-size="11" fill="#666666" text-anchor="middle">25:00</text>
+<line x1="593.0839528638451" x2="593.0839528638451" y1="104" y2="356" stroke="#e6e6e6" stroke-width="1"/>
+<text x="593.0839528638451" y="374" font-size="11" fill="#666666" text-anchor="middle">30:00</text>
+<line x1="670.5979450078192" x2="670.5979450078192" y1="104" y2="356" stroke="#e6e6e6" stroke-width="1"/>
+<text x="670.5979450078192" y="374" font-size="11" fill="#666666" text-anchor="middle">35:00</text>
+<line x1="748.1119371517934" x2="748.1119371517934" y1="104" y2="356" stroke="#e6e6e6" stroke-width="1"/>
+<text x="748.1119371517934" y="374" font-size="11" fill="#666666" text-anchor="middle">40:00</text>
+<text x="804" y="390" font-size="11" fill="#666666" text-anchor="end">minute de la primul clip</text>
+<rect x="491.508446584389" y="104" width="22.97682355916055" height="252" fill="#f1f1f1"/>
+<text x="502.9968583639693" y="98" font-size="11" fill="#666666" text-anchor="middle">1:29 fără nicio filmare</text>
+<text x="820" y="98" font-size="11" fill="#666666">corecția ceasului</text>
+<text x="116" y="116" font-size="12.5" fill="#191919" text-anchor="end">telefon-ana</text>
+<text x="820" y="116" font-size="12.5" fill="#191919">reperul</text>
+<rect x="128.5" y="101.5" width="18.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/001: sincronizat</title></rect>
+<rect x="163.8" y="101.5" width="12.4" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/002: sincronizat</title></rect>
+<rect x="189.6" y="101.5" width="17.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/003: sincronizat</title></rect>
+<rect x="294.7" y="101.5" width="5.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/004: sincronizat</title></rect>
+<rect x="317.1" y="101.5" width="4.6" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/005: sincronizat</title></rect>
+<rect x="328.8" y="101.5" width="3.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/006: sincronizat</title></rect>
+<rect x="346.5" y="101.5" width="16.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/007: sincronizat</title></rect>
+<rect x="394.1" y="101.5" width="21.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/008: sincronizat</title></rect>
+<rect x="468.7" y="101.5" width="9.1" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/009: sincronizat</title></rect>
+<rect x="487.7" y="101.5" width="3.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/010: sincronizat</title></rect>
+<rect x="515.0" y="101.5" width="8.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/011: sincronizat</title></rect>
+<rect x="534.1" y="101.5" width="5.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/012: sincronizat</title></rect>
+<rect x="565.5" y="101.5" width="19.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/013: sincronizat</title></rect>
+<rect x="605.1" y="101.5" width="8.1" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/014: sincronizat</title></rect>
+<rect x="615.4" y="101.5" width="3.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/015: sincronizat</title></rect>
+<rect x="625.1" y="101.5" width="10.6" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/016: sincronizat</title></rect>
+<rect x="652.3" y="101.5" width="19.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/017: sincronizat</title></rect>
+<rect x="709.1" y="101.5" width="16.9" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/018: sincronizat</title></rect>
+<rect x="728.2" y="101.5" width="18.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/019: sincronizat</title></rect>
+<rect x="748.0" y="101.5" width="18.4" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/020: sincronizat</title></rect>
+<rect x="771.8" y="101.5" width="9.5" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/021: sincronizat</title></rect>
+<rect x="801.2" y="101.5" width="3.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-ana/022: sincronizat</title></rect>
+<text x="116" y="144" font-size="12.5" fill="#191919" text-anchor="end">telefon-mihai</text>
+<text x="820" y="144" font-size="12.5" fill="#191919">+0,8 s</text>
+<rect x="134.2" y="129.5" width="10.4" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/001: sincronizat</title></rect>
+<rect x="160.9" y="129.5" width="12.9" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/002: sincronizat</title></rect>
+<rect x="176.9" y="129.5" width="6.5" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/003: sincronizat</title></rect>
+<rect x="184.3" y="129.5" width="5.6" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/004: sincronizat</title></rect>
+<rect x="202.9" y="129.5" width="17.2" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/005: sincronizat</title></rect>
+<rect x="230.0" y="129.5" width="10.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/006: sincronizat</title></rect>
+<rect x="242.7" y="129.5" width="14.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/007: sincronizat</title></rect>
+<rect x="263.5" y="129.5" width="15.5" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/008: sincronizat</title></rect>
+<rect x="285.4" y="129.5" width="10.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/009: sincronizat</title></rect>
+<rect x="308.0" y="129.5" width="17.9" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/010: sincronizat</title></rect>
+<rect x="329.6" y="129.5" width="19.6" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/011: sincronizat</title></rect>
+<rect x="354.3" y="129.5" width="9.2" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/012: sincronizat</title></rect>
+<rect x="391.6" y="129.5" width="15.4" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/013: sincronizat</title></rect>
+<rect x="408.8" y="129.5" width="22.1" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/014: sincronizat</title></rect>
+<rect x="458.8" y="129.5" width="20.9" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/015: sincronizat</title></rect>
+<rect x="481.2" y="129.5" width="10.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/016: sincronizat</title></rect>
+<rect x="516.0" y="129.5" width="16.1" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/017: sincronizat</title></rect>
+<rect x="541.4" y="129.5" width="4.5" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/018: sincronizat</title></rect>
+<rect x="551.7" y="129.5" width="21.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/019: sincronizat</title></rect>
+<rect x="592.3" y="129.5" width="21.1" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/020: sincronizat</title></rect>
+<rect x="614.8" y="129.5" width="22.9" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/021: sincronizat</title></rect>
+<rect x="665.4" y="129.5" width="16.5" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/022: sincronizat</title></rect>
+<rect x="686.3" y="129.5" width="3.1" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/023: sincronizat</title></rect>
+<rect x="700.2" y="129.5" width="17.2" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/024: sincronizat</title></rect>
+<rect x="722.1" y="129.5" width="22.9" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/025: sincronizat</title></rect>
+<rect x="750.3" y="129.5" width="7.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/026: sincronizat</title></rect>
+<rect x="767.7" y="129.5" width="3.2" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/027: sincronizat</title></rect>
+<rect x="775.1" y="129.5" width="9.6" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/028: sincronizat</title></rect>
+<rect x="787.2" y="129.5" width="6.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/029: sincronizat</title></rect>
+<rect x="794.7" y="129.5" width="7.6" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-mihai/030: sincronizat</title></rect>
+<text x="116" y="172" font-size="12.5" fill="#191919" text-anchor="end">telefon-oana</text>
+<text x="820" y="172" font-size="12.5" fill="#191919">−0,2 s · ora la sfârșit</text>
+<rect x="134.1" y="157.5" width="7.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/001: sincronizat</title></rect>
+<rect x="167.9" y="157.5" width="6.2" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/002: sincronizat</title></rect>
+<rect x="183.9" y="157.5" width="8.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/003: sincronizat</title></rect>
+<rect x="215.8" y="157.5" width="7.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/004: sincronizat</title></rect>
+<rect x="253.7" y="157.5" width="3.0" height="13" rx="3" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>telefon-oana/005: după ceasul aparatului</title></rect>
+<rect x="272.7" y="157.5" width="5.6" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/006: sincronizat</title></rect>
+<rect x="291.7" y="157.5" width="3.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/007: sincronizat</title></rect>
+<rect x="304.9" y="157.5" width="5.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/008: sincronizat</title></rect>
+<rect x="321.1" y="157.5" width="9.2" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/009: sincronizat</title></rect>
+<rect x="343.0" y="157.5" width="4.6" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/010: sincronizat</title></rect>
+<rect x="387.4" y="157.5" width="5.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/011: sincronizat</title></rect>
+<rect x="409.0" y="157.5" width="3.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/012: sincronizat</title></rect>
+<rect x="434.7" y="157.5" width="3.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/013: sincronizat</title></rect>
+<rect x="438.5" y="157.5" width="3.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/014: sincronizat</title></rect>
+<rect x="452.3" y="157.5" width="9.9" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/015: sincronizat</title></rect>
+<rect x="514.5" y="157.5" width="9.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/016: sincronizat</title></rect>
+<rect x="532.7" y="157.5" width="7.1" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/017: sincronizat</title></rect>
+<rect x="546.7" y="157.5" width="6.4" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/018: sincronizat</title></rect>
+<rect x="578.3" y="157.5" width="7.4" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/019: sincronizat</title></rect>
+<rect x="588.7" y="157.5" width="3.0" height="13" rx="3" fill="#f47230" stroke="#ffffff" stroke-width="1"><title>telefon-oana/020: după ceasul aparatului</title></rect>
+<rect x="600.2" y="157.5" width="9.4" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/021: sincronizat</title></rect>
+<rect x="638.9" y="157.5" width="3.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/022: sincronizat</title></rect>
+<rect x="654.0" y="157.5" width="9.5" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/023: sincronizat</title></rect>
+<rect x="664.5" y="157.5" width="7.6" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/024: sincronizat</title></rect>
+<rect x="685.9" y="157.5" width="6.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/025: sincronizat</title></rect>
+<rect x="798.7" y="157.5" width="5.1" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>telefon-oana/026: sincronizat</title></rect>
+<text x="116" y="200" font-size="12.5" fill="#191919" text-anchor="end">camera-sony</text>
+<text x="820" y="200" font-size="12.5" fill="#191919">−1 h 56 min 53 s</text>
+<rect x="130.9" y="185.5" width="36.2" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/001: sincronizat</title></rect>
+<rect x="186.4" y="185.5" width="23.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/002: sincronizat</title></rect>
+<rect x="213.2" y="185.5" width="54.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/003: sincronizat</title></rect>
+<rect x="281.3" y="185.5" width="23.2" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/004: sincronizat</title></rect>
+<rect x="308.6" y="185.5" width="6.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/005: sincronizat</title></rect>
+<rect x="316.7" y="185.5" width="59.6" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/006: sincronizat</title></rect>
+<rect x="389.5" y="185.5" width="12.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/007: sincronizat</title></rect>
+<rect x="403.7" y="185.5" width="8.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/008: sincronizat</title></rect>
+<rect x="416.8" y="185.5" width="60.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/009: sincronizat</title></rect>
+<rect x="516.1" y="185.5" width="38.6" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/010: sincronizat</title></rect>
+<rect x="559.1" y="185.5" width="61.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/011: sincronizat</title></rect>
+<rect x="629.4" y="185.5" width="16.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/012: sincronizat</title></rect>
+<rect x="655.2" y="185.5" width="8.1" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/013: sincronizat</title></rect>
+<rect x="665.4" y="185.5" width="14.2" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/014: sincronizat</title></rect>
+<rect x="681.1" y="185.5" width="25.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/015: sincronizat</title></rect>
+<rect x="706.7" y="185.5" width="48.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/016: sincronizat</title></rect>
+<rect x="765.1" y="185.5" width="38.9" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>camera-sony/017: sincronizat</title></rect>
+<text x="116" y="228" font-size="12.5" fill="#191919" text-anchor="end">gopro</text>
+<text x="820" y="228" font-size="12.5" fill="#191919">−1 h 59 min 52 s</text>
+<rect x="133.8" y="213.5" width="26.4" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>gopro/001: sincronizat</title></rect>
+<rect x="171.6" y="213.5" width="86.0" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>gopro/002: sincronizat</title></rect>
+<rect x="267.5" y="213.5" width="88.5" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>gopro/003: sincronizat</title></rect>
+<rect x="363.6" y="213.5" width="73.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>gopro/004: sincronizat</title></rect>
+<rect x="460.4" y="213.5" width="19.1" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>gopro/005: sincronizat</title></rect>
+<rect x="480.1" y="213.5" width="11.4" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>gopro/006: sincronizat</title></rect>
+<rect x="515.7" y="213.5" width="93.9" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>gopro/007: sincronizat</title></rect>
+<rect x="627.4" y="213.5" width="81.9" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>gopro/008: sincronizat</title></rect>
+<rect x="721.6" y="213.5" width="20.2" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>gopro/009: sincronizat</title></rect>
+<rect x="756.3" y="213.5" width="47.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>gopro/010: sincronizat</title></rect>
+<text x="116" y="256" font-size="12.5" fill="#191919" text-anchor="end">recorder-zoom</text>
+<text x="820" y="256" font-size="12.5" fill="#191919">−1 min 24 s</text>
+<rect x="128.0" y="241.5" width="70.7" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>recorder-zoom/001: sincronizat</title></rect>
+<rect x="222.7" y="241.5" width="41.4" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>recorder-zoom/002: sincronizat</title></rect>
+<rect x="266.9" y="241.5" width="91.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>recorder-zoom/003: sincronizat</title></rect>
+<rect x="395.4" y="241.5" width="48.8" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>recorder-zoom/004: sincronizat</title></rect>
+<rect x="556.5" y="241.5" width="77.3" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>recorder-zoom/005: sincronizat</title></rect>
+<rect x="642.8" y="241.5" width="47.4" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>recorder-zoom/006: sincronizat</title></rect>
+<rect x="743.5" y="241.5" width="60.5" height="13" rx="3" fill="#257de0" stroke="#ffffff" stroke-width="1"><title>recorder-zoom/007: sincronizat</title></rect>
+<text x="116" y="284" font-size="12.5" fill="#191919" text-anchor="end">whatsapp</text>
+<text x="820" y="284" font-size="12.5" fill="#191919"></text>
+<rect x="787.5" y="269.5" width="5.7" height="13" rx="3" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>whatsapp/001: dublură</title></rect>
+<rect x="750.6" y="269.5" width="6.7" height="13" rx="3" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>whatsapp/002: dublură</title></rect>
+<rect x="700.5" y="269.5" width="16.9" height="13" rx="3" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>whatsapp/003: dublură</title></rect>
+<rect x="391.8" y="269.5" width="15.1" height="13" rx="3" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>whatsapp/004: dublură</title></rect>
+<rect x="516.2" y="269.5" width="15.9" height="13" rx="3" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>whatsapp/005: dublură</title></rect>
+<rect x="168.3" y="269.5" width="5.8" height="13" rx="3" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>whatsapp/006: dublură</title></rect>
+<text x="116" y="312" font-size="12.5" fill="#191919" text-anchor="end">whatsapp-grup</text>
+<text x="820" y="312" font-size="12.5" fill="#191919"></text>
+<rect x="787.7" y="297.5" width="5.5" height="13" rx="3" fill="#00b894" stroke="#ffffff" stroke-width="1"><title>whatsapp-grup/001: dublură</title></rect>
+<text x="116" y="340" font-size="12.5" fill="#191919" text-anchor="end">drona</text>
+<text x="820" y="340" font-size="12.5" fill="#191919"></text>
+<text x="134" y="340" font-size="12" fill="#666666">doar vânt, fără sunet comun: rămâne „nesigur” (3 clipuri)</text>
+</svg>
