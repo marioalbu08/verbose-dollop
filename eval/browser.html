@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <title>verbose-dollop: măsurătoarea din browser</title>
+  <style>body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; } pre { background: #f2f2f2; padding: 12px; overflow: auto; }</style>
+</head>
+<body>
+  <h1>Măsurătoarea din browser</h1>
+  <p>Același set ca <code>node eval/run_eval.mjs</code>, dar citit și decodat de browser (WebCodecs, resamplerul din <code>app/</code>), analizat în worker și comparat cu adevărul prin <code>eval/score.js</code>.
+  Setul se generează întâi cu <code>node eval/make_dataset.mjs --set nou</code>; pentru comparația cu ffmpeg, <code>node eval/dump_pcm.mjs --set nou</code>.
+  Pagina se deschide servită din rădăcina repo-ului: <code>eval/browser.html?set=nou</code>.</p>
+  <p id="status">Pornesc…</p>
+  <pre id="out"></pre>
+  <script type="module" src="browser.js"></script>
+</body>
+</html>

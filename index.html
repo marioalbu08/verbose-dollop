@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>verbose-dollop: filmările de pe toate aparatele, sincronizate după sunet</title>
+  <meta name="description" content="Toate filmările unui eveniment, de pe toate telefoanele și camerele, puse automat pe aceeași linie de timp. După sunet, în browser.">
+  <link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>verbose-dollop</h1>
+      <p class="lead">Toate filmările unui eveniment, de pe toate telefoanele și camerele, puse automat pe aceeași linie de timp. După sunet.</p>
+      <p class="sub">Fiecare aparat are ceasul lui greșit: cu secunde, cu ore sau pe alt fus orar. Programul ascultă clipurile, află cât greșește fiecare ceas, pune fiecare clip la locul lui la câteva milisecunde, găsește dublurile și momentele în care n-a filmat nimeni.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="start" class="start">
+      <div class="card demo-card">
+        <h2>Încearcă pe un exemplu</h2>
+        <p>Un concert de fanfară, „filmat” chiar acum, în browser, de 6 aparate simulate, fiecare cu ceasul lui greșit: două telefoane, o cameră foto, o cameră de acțiune, un recorder și o dronă. Unii vorbesc lângă telefon, două clipuri sunt trimise mai departe pe WhatsApp. Știm unde e fiecare clip de fapt, deci vezi la final cât a greșit sincronizarea.</p>
+        <button id="demoBtn" class="btn primary" type="button">Pornește exemplul</button>
+        <p class="note">Durează cam o jumătate de minut. Aparatele sunt simulate; concertul e o înregistrare reală.</p>
+      </div>
+      <div id="drop" class="card drop" tabindex="0">
+        <h2>Sau pe filmările tale</h2>
+        <p>Trage aici folderele: <b>câte unul pentru fiecare telefon sau cameră</b>. Merg MP4, MOV, M4A și WAV.</p>
+        <div class="row">
+          <label class="btn">Alege un folder<input id="pickDir" type="file" webkitdirectory multiple hidden></label>
+          <label class="btn">Alege fișiere<input id="pickFiles" type="file" multiple accept="video/*,audio/*,.mov,.mp4,.m4a,.wav" hidden></label>
+        </div>
+        <p class="note">Fișierele nu pleacă de pe calculatorul tău: totul se calculează aici, în browser. Se citește doar sunetul.</p>
+      </div>
+    </section>
+
+    <section id="review" class="card" hidden>
+      <h2>Aparatele găsite</h2>
+      <div id="reviewList"></div>
+      <p id="reviewWarn" class="warn" hidden></p>
+      <div class="row">
+        <button id="goBtn" class="btn primary" type="button">Sincronizează</button>
+        <button id="backBtn" class="btn" type="button">Înapoi</button>
+      </div>
+    </section>
+
+    <section id="progress" class="card" hidden aria-live="polite">
+      <h2 id="progTitle">Lucrez…</h2>
+      <div class="bar"><div id="progBar"></div></div>
+      <p id="progText" class="note"></p>
+    </section>
+
+    <section id="error" class="card warn-card" hidden></section>
+
+    <section id="result" hidden>
+      <div class="result-head">
+        <h2 id="resTitle">Rezultatul</h2>
+        <div class="row">
+          <button id="againBtn" class="btn" type="button" hidden>Alt exemplu</button>
+          <button id="newBtn" class="btn" type="button">De la capăt</button>
+        </div>
+      </div>
+      <div id="stats" class="stats"></div>
+      <div id="truth" class="card truth" hidden></div>
+
+      <div class="card tl-card">
+        <div class="tl-head">
+          <div class="legend">
+            <span><i class="sw c-sync"></i>sincronizat după sunet</span>
+            <span><i class="sw c-clock"></i>după ceasul aparatului</span>
+            <span><i class="sw c-dup"></i>dublură</span>
+            <span><i class="sw c-gap"></i>nimeni n-a filmat</span>
+          </div>
+          <div class="row tight">
+            <label class="refsel">Ora după ceasul <select id="refSel"></select></label>
+            <button id="zIn" class="btn sm" type="button" aria-label="Apropie">+</button>
+            <button id="zOut" class="btn sm" type="button" aria-label="Depărtează">−</button>
+            <button id="zFit" class="btn sm" type="button">Tot</button>
+          </div>
+        </div>
+        <div id="timeline" class="tl-host"></div>
+        <p class="note">Clic pe linia de timp: vezi ce filmau toate aparatele în momentul acela și le poți reda împreună. Ctrl + rotița apropie, tragerea mută.</p>
+      </div>
+
+      <div id="player" class="card player" hidden></div>
+
+      <div class="card">
+        <h3>Ceasurile aparatelor</h3>
+        <div id="devices"></div>
+      </div>
+
+      <div id="unsure" class="card" hidden></div>
+
+      <div id="exportCard" class="card">
+        <h3>Exportă pentru montaj</h3>
+        <div id="exportBody"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p><a href="https://github.com/marioalbu08/verbose-dollop">Codul și măsurătorile, pe GitHub</a>. <span id="credit"></span></p>
+  </footer>
+
+  <script type="module" src="app/main.js"></script>
+</body>
+</html>

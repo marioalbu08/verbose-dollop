@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <title>verbose-dollop: formatele citite de pagină</title>
+  <style>body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; } pre { background: #f2f2f2; padding: 12px; overflow: auto; }</style>
+</head>
+<body>
+  <h1>Formatele citite de pagină</h1>
+  <p>Fișierele din <code>node eval/make_formats.mjs</code>, citite și decodate de pagină, comparate cu ffmpeg: decalajul (în eșantioane la 8 kHz), câștigul, diferența după câștig și ora citită din fișier, față de ora scrisă (21 nov. 2026, 20:15:07 UTC).</p>
+  <p id="status">Pornesc…</p>
+  <pre id="out"></pre>
+  <script type="module">
+    import { decodeAll } from "../app/run.js";
+    const names = ["a_aac_stereo_44k.mp4", "b_pcm16.mov", "c_pcm24.mov", "d_aac_mono.m4a", "e_bwf.wav", "f_mp3_in_mp4.mp4", "g_opus_in_mp4.mp4", "h_plain.mp3"];
+    const items = [];
+    for (const n of names) items.push({ id: n, device: n, path: n, file: new File([await (await fetch(`data/formats/${n}`)).blob()], n) });
+    const { clips, failed, info } = await decodeAll(items);
+    const expected = Date.UTC(2026, 10, 21, 20, 15, 7) / 1000, rows = [];
+    for (const n of names) {
+      const c = clips.find((x) => x.id === n);
+      if (!c) { rows.push({ fisier: n, eroare: failed.find((f) => f.id === n)?.why }); continue; }
+      const ref = new Float32Array(await (await fetch(`data/formats/pcm/${n}.f32`)).arrayBuffer());
+      const a = c.pcm, L = 800, N = Math.min(a.length, ref.length) - L;
+      let best = 0, bv = -Infinity;
+      for (let lag = -L; lag <= L; lag++) { let s = 0; for (let i = L; i < N; i += 2) s += a[i] * ref[i + lag]; if (s > bv) { bv = s; best = lag; } }
+      let g = 0, gg = 0;
+      for (let i = L; i < N; i++) { g += a[i] * ref[i + best]; gg += a[i] * a[i]; }
+      const k = g / gg;
+      let e = 0, p = 0;
+      for (let i = L; i < N; i++) { const d = k * a[i] - ref[i + best]; e += d * d; p += ref[i + best] ** 2; }
+      rows.push({ fisier: n, decalajEsantioane: best, castig: +k.toFixed(3), diferentaDb: +(10 * Math.log10(e / p)).toFixed(1),
+        oraFataDeAdevar: c.fileTime == null ? null : +(c.fileTime - expected).toFixed(3), sursaOrei: info.get(n).timeSource, decodatDeBrowser: info.get(n).viaBrowser });
+    }
+    window.__result = rows;
+    document.getElementById("out").textContent = JSON.stringify(rows, null, 1);
+    document.getElementById("status").textContent = "Gata";
+  </script>
+</body>
+</html>

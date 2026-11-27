@@ -1,0 +1,14 @@
+{
+ "ce": "fișierele din eval/make_formats.mjs, citite de pagină (eval/formate.html) și comparate cu ffmpeg; câștigul 1,415 la stereo vine din amestecul în mono (pagina face media canalelor, ffmpeg le adună cu −3 dB fiecare)",
+ "browser": "Chrome 158, Windows",
+ "fisiere": [
+  { "fisier": "a_aac_stereo_44k.mp4", "decalajEsantioane": 0, "castig": 1.415, "diferentaDb": -41.3, "oraFataDeAdevar": 0, "sursaOrei": "mvhd", "decodatDeBrowser": false },
+  { "fisier": "b_pcm16.mov", "decalajEsantioane": 0, "castig": 1.415, "diferentaDb": -41.3, "oraFataDeAdevar": 0, "sursaOrei": "mvhd", "decodatDeBrowser": false },
+  { "fisier": "c_pcm24.mov", "decalajEsantioane": 0, "castig": 1.415, "diferentaDb": -41.3, "oraFataDeAdevar": 0, "sursaOrei": "mvhd", "decodatDeBrowser": false },
+  { "fisier": "d_aac_mono.m4a", "decalajEsantioane": 0, "castig": 1, "diferentaDb": -41.3, "oraFataDeAdevar": 0, "sursaOrei": "mvhd", "decodatDeBrowser": false },
+  { "fisier": "e_bwf.wav", "decalajEsantioane": 0, "castig": 1.415, "diferentaDb": -41.3, "oraFataDeAdevar": 0, "sursaOrei": "bwf", "decodatDeBrowser": false },
+  { "fisier": "f_mp3_in_mp4.mp4", "decalajEsantioane": 0, "castig": 1.415, "diferentaDb": -41.3, "oraFataDeAdevar": 0, "sursaOrei": "mvhd", "decodatDeBrowser": false },
+  { "fisier": "g_opus_in_mp4.mp4", "decalajEsantioane": 0, "castig": 1.415, "diferentaDb": -41.3, "oraFataDeAdevar": 0, "sursaOrei": "mvhd", "decodatDeBrowser": false },
+  { "fisier": "h_plain.mp3", "decalajEsantioane": 0, "castig": 1.001, "diferentaDb": -33.6, "oraFataDeAdevar": null, "sursaOrei": null, "decodatDeBrowser": true }
+ ]
+}

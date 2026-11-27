@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <title>verbose-dollop: exemplul din pagină, pe mai multe seturi</title>
+  <style>body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; } pre { background: #f2f2f2; padding: 12px; overflow: auto; }</style>
+</head>
+<body>
+  <h1>Exemplul din pagină, pe mai multe seturi</h1>
+  <p>Rulează exemplul din <code>index.html</code> (concertul „filmat” de aparate simulate) pe seturile <code>?from=1&amp;to=20</code> și strânge comparația cu adevărul.</p>
+  <p id="status">Pornesc…</p>
+  <pre id="out"></pre>
+  <script type="module">
+    import { loadConcert, simulate } from "../app/demo.js";
+    import { analyzeInWorker } from "../app/run.js";
+    import { score } from "./score.js";
+    const q = new URLSearchParams(location.search), from = +(q.get("from") || 1), to = +(q.get("to") || 20);
+    const status = (s) => { document.getElementById("status").textContent = s; };
+    const ev = await loadConcert("../demo/concert.mp3");
+    const runs = [];
+    for (let seed = from; seed <= to; seed++) {
+      status(`Setul ${seed} din ${to}`);
+      const t0 = performance.now();
+      const { clips, manifest } = await simulate(ev, seed);
+      const t1 = performance.now();
+      const res = await analyzeInWorker(clips);
+      const t2 = performance.now();
+      const { numbers: n } = score(manifest, res);
+      runs.push({ set: seed, clipuri: clips.length, sincronizate: `${n.syncedOfCould}/${n.couldSync}`, puseGresit: n.wrong,
+        eroareMedianaMs: +(n.median * 1000).toFixed(1), eroareMaxMs: +(n.max * 1000).toFixed(1), dubluri: `${n.dupOk}/${n.dupTotal}, ${n.dupFalse} false`,
+        pauzaGasita: n.holeFound, oraLaSfarsit: n.atEndFound.join(", "), dronaNesigura: res.clips.filter((c) => c.device === "drona").every((c) => c.status === "nesigur"),
+        simulareS: +((t1 - t0) / 1000).toFixed(1), analizaS: +((t2 - t1) / 1000).toFixed(1) });
+    }
+    const sum = (f) => runs.reduce((s, r) => s + f(r), 0);
+    const total = {
+      seturi: runs.length,
+      sincronizate: `${sum((r) => +r.sincronizate.split("/")[0])}/${sum((r) => +r.sincronizate.split("/")[1])}`,
+      puseGresit: sum((r) => r.puseGresit),
+      eroareMedianaMs: { min: Math.min(...runs.map((r) => r.eroareMedianaMs)), max: Math.max(...runs.map((r) => r.eroareMedianaMs)) },
+      eroareMaxMs: Math.max(...runs.map((r) => r.eroareMaxMs)),
+      dubluri: `${sum((r) => +r.dubluri.split("/")[0])}/${sum((r) => +r.dubluri.split("/")[1].split(",")[0])}`,
+      pauzaGasita: runs.filter((r) => r.pauzaGasita).length, dronaNesigura: runs.filter((r) => r.dronaNesigura).length,
+      browser: navigator.userAgent,
+    };
+    window.__result = { total, runs };
+    document.getElementById("out").textContent = JSON.stringify({ total, runs }, null, 1);
+    status("Gata");
+  </script>
+</body>
+</html>
