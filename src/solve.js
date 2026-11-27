@@ -269,9 +269,15 @@ export function solve(clips, matches, { reference } = {}) {
     }
     return votes;
   };
+  // Dar o melodie care se repetă (o strofă cântată de două ori, o buclă) poate cere unui clip scurt un loc greșit
+  // de la toate aparatele deodată: toate au auzit aceeași repetiție. Deci, dacă aparatul are ceasul cunoscut, locul
+  // cerut de sunet trebuie să fie de acord cu ceasul, cu excepția cazului în care ceasul chiar a sărit: atunci și alt
+  // clip al aceluiași aparat e mutat față de ceas cu aceeași diferență.
   const byAudio = new Set();
+  const clockAt = (i) => prior[i] + base;
   for (let changed = true; changed;) {
     changed = false;
+    const cand = new Map();
     for (let i = 0; i < n; i++) {
       if (synced.has(i)) continue;
       const votes = votesFor(i).sort((x, y) => x.t - y.t);
@@ -283,8 +289,17 @@ export function solve(clips, matches, { reference } = {}) {
       }
       if (!best) continue;
       const w = best.inside.reduce((s, v) => s + v.w, 0);
-      T[i] = best.inside.reduce((s, v) => s + v.w * v.t, 0) / w;
-      synced.set(i, best.inside[0].g);
+      cand.set(i, { t: best.inside.reduce((s, v) => s + v.w * v.t, 0) / w, g: best.inside[0].g });
+    }
+    const placedAt = (j) => (cand.has(j) ? cand.get(j).t : synced.has(j) ? T[j] : NaN);
+    for (const [i, c] of cand) {
+      if (inMain(clips[i])) {
+        const dev = c.t - clockAt(i);
+        const jumped = (j) => j !== i && clips[j].device === clips[i].device && Math.abs(placedAt(j) - clockAt(j) - dev) < TOL;
+        if (Math.abs(dev) > TOL && !clips.some((_, j) => jumped(j))) continue;
+      }
+      T[i] = c.t;
+      synced.set(i, c.g);
       byAudio.add(i);
       changed = true;
     }

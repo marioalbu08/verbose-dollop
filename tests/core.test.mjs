@@ -182,6 +182,26 @@ test("un ceas care sare la jumătatea serii: clipurile se pun după sunet, niciu
   }
 });
 
+test("o strofă repetată: un clip scurt pe care toate aparatele îl aud și la repetiție nu e mutat acolo", () => {
+  // Găsit cu exemplul din pagină (un marș cântat cu strofa de două ori): un clip de 8,5 s de la începutul piesei,
+  // fără suprapunere de 4 s cu alt aparat la locul lui, se potrivea perfect cu repetiția de 14,85 s mai târziu.
+  const { clips, matches } = scene((d, t) => 5e8 + t - clockOf[d]);
+  const B = clips.map((c, i) => i).filter((i) => clips[i].device === "B");
+  const i = B[3], c = clips[i], wrong = c.trueStart + 14.85;
+  for (const m of matches) if (m.a === i || m.b === i) m.sig = 0; // potrivirile adevărate nu se găsesc
+  const kept = matches.filter((m) => m.sig > 0);
+  for (let j = 0; j < clips.length; j++) {
+    const o = clips[j];
+    if (o.device === "B" || Math.min(o.trueStart + o.duration, wrong + c.duration) - Math.max(o.trueStart, wrong) < 4) continue;
+    kept.push(j < i ? { a: j, b: i, lag: wrong - o.trueStart, sig: 9.4, fine: true, coarse: { margin: 4.9 } }
+      : { a: i, b: j, lag: o.trueStart - wrong, sig: 9.4, fine: true, coarse: { margin: 4.9 } });
+  }
+  assert.ok(kept.filter((m) => m.a === i || m.b === i).length >= 2, "scena are nevoie de cel puțin două aparate care aud repetiția");
+  const s = solve(clips, kept, { reference: "A" });
+  assert.notEqual(s.placed[i].status, "sincronizat");
+  for (let k = 0; k < clips.length; k++) if (s.placed[k].status === "sincronizat") checkPlacement(s, clips, k);
+});
+
 test("o singură potrivire, decalată cu o bătaie și fără marjă clară, nu dă „sincronizat”", () => {
   const clips = [
     { device: "A", fileTime: 1000, duration: 600 },
